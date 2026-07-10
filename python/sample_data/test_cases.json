@@ -1,0 +1,132 @@
+{
+  "test_cases": [
+    {
+      "scenario": "APPROVED - Low Risk Health Claim",
+      "expected_outcome": "APPROVED",
+      "input": {
+        "claim_id": "CLM-HEALTH-APPROVE-001",
+        "customer_name": "Priya Sharma",
+        "policy_number": "POL-001",
+        "claim_type": "HEALTH",
+        "claim_amount": 45000,
+        "incident_date": "2026-06-30",
+        "description": "Hospitalization due to acute appendicitis requiring emergency surgery and post-operative care at Apollo Hospitals.",
+        "documents_uploaded": ["Hospital Report", "Medical Bills", "Discharge Summary", "Doctor Prescription"]
+      },
+      "expected_nodes": ["CLAIM_VALIDATION", "POLICY_VERIFICATION", "DOCUMENT_VERIFICATION", "FRAUD_DETECTION", "RISK_ASSESSMENT", "RECOMMENDATION"],
+      "notes": "All checks pass, risk score < 40, auto-approved"
+    },
+    {
+      "scenario": "APPROVED - Low Risk Motor Claim",
+      "expected_outcome": "APPROVED",
+      "input": {
+        "claim_id": "CLM-MOTOR-APPROVE-001",
+        "customer_name": "Suresh Iyer",
+        "policy_number": "POL-002",
+        "claim_type": "MOTOR",
+        "claim_amount": 85000,
+        "incident_date": "2026-07-01",
+        "description": "Minor road accident at Outer Ring Road. Rear bumper and tail light damaged. Police FIR registered and garage estimate obtained.",
+        "documents_uploaded": ["Police FIR", "Repair Estimate", "RC Book", "Driving License"]
+      },
+      "expected_nodes": ["CLAIM_VALIDATION", "POLICY_VERIFICATION", "DOCUMENT_VERIFICATION", "FRAUD_DETECTION", "RISK_ASSESSMENT", "RECOMMENDATION"],
+      "notes": "All checks pass. Low risk score."
+    },
+    {
+      "scenario": "REJECTED - Expired Policy",
+      "expected_outcome": "REJECTED",
+      "input": {
+        "claim_id": "CLM-REJECT-POLICY-001",
+        "customer_name": "Ramesh Gupta",
+        "policy_number": "POL-003",
+        "claim_type": "PROPERTY",
+        "claim_amount": 180000,
+        "incident_date": "2026-07-05",
+        "description": "Property damage due to flood water entering the ground floor of the house causing damage to furniture and electronics.",
+        "documents_uploaded": ["Police FIR", "Property Damage Photos", "Repair Estimate", "Ownership Proof"]
+      },
+      "expected_nodes": ["CLAIM_VALIDATION", "POLICY_VERIFICATION", "RECOMMENDATION"],
+      "notes": "Policy POL-003 is EXPIRED. Routed directly to rejection."
+    },
+    {
+      "scenario": "REJECTED - Validation Failure (Missing Fields)",
+      "expected_outcome": "REJECTED",
+      "input": {
+        "claim_id": "CLM-REJECT-INVALID-001",
+        "customer_name": "",
+        "policy_number": "POL-001",
+        "claim_type": "HEALTH",
+        "claim_amount": -500,
+        "incident_date": "2027-01-01",
+        "description": "Short",
+        "documents_uploaded": []
+      },
+      "expected_nodes": ["CLAIM_VALIDATION", "RECOMMENDATION"],
+      "notes": "Multiple validation failures. Routed directly to rejection."
+    },
+    {
+      "scenario": "REJECTED - Claim Type Mismatch",
+      "expected_outcome": "REJECTED",
+      "input": {
+        "claim_id": "CLM-REJECT-MISMATCH-001",
+        "customer_name": "Meena Krishnan",
+        "policy_number": "POL-001",
+        "claim_type": "MOTOR",
+        "claim_amount": 75000,
+        "incident_date": "2026-07-03",
+        "description": "Car accident on highway causing significant damage to front bumper, hood and headlights.",
+        "documents_uploaded": ["Police FIR", "Repair Estimate", "RC Book", "Driving License"]
+      },
+      "expected_nodes": ["CLAIM_VALIDATION", "POLICY_VERIFICATION", "RECOMMENDATION"],
+      "notes": "POL-001 is a HEALTH policy; MOTOR claim submitted. Type mismatch rejection."
+    },
+    {
+      "scenario": "MANUAL_REVIEW - High Fraud Score",
+      "expected_outcome": "MANUAL_REVIEW",
+      "input": {
+        "claim_id": "CLM-FRAUD-REVIEW-001",
+        "customer_name": "Arjun Mehta",
+        "policy_number": "POL-FRAUD-01",
+        "claim_type": "HEALTH",
+        "claim_amount": 95000,
+        "incident_date": "2025-12-01",
+        "description": "Emergency hospitalization due to sudden cardiac arrest. Total loss of consciousness reported. Cash only treatment at private clinic. Stolen documents.",
+        "documents_uploaded": ["Hospital Report"]
+      },
+      "expected_nodes": ["CLAIM_VALIDATION", "POLICY_VERIFICATION", "DOCUMENT_VERIFICATION", "FRAUD_DETECTION", "RISK_ASSESSMENT", "RECOMMENDATION", "HUMAN_REVIEW"],
+      "notes": "High fraud score (delayed filing + suspicious keywords + high amount). Routes to manual review."
+    },
+    {
+      "scenario": "MANUAL_REVIEW - Missing Documents",
+      "expected_outcome": "MANUAL_REVIEW",
+      "input": {
+        "claim_id": "CLM-DOCS-REVIEW-001",
+        "customer_name": "Kavitha Nair",
+        "policy_number": "POL-004",
+        "claim_type": "LIFE",
+        "claim_amount": 500000,
+        "incident_date": "2026-06-15",
+        "description": "Claim filed by nominee following accidental death of the insured policyholder in a road accident.",
+        "documents_uploaded": ["Death Certificate"]
+      },
+      "expected_nodes": ["CLAIM_VALIDATION", "POLICY_VERIFICATION", "DOCUMENT_VERIFICATION", "FRAUD_DETECTION", "RISK_ASSESSMENT", "RECOMMENDATION", "HUMAN_REVIEW"],
+      "notes": "Missing: Post Mortem Report, Nominee ID Proof, Original Policy Document. Routes to manual review."
+    },
+    {
+      "scenario": "MANUAL_REVIEW - Borderline Risk Score",
+      "expected_outcome": "MANUAL_REVIEW",
+      "input": {
+        "claim_id": "CLM-RISK-REVIEW-001",
+        "customer_name": "Vikram Bhatia",
+        "policy_number": "POL-007",
+        "claim_type": "ACCIDENT",
+        "claim_amount": 350000,
+        "incident_date": "2026-06-20",
+        "description": "Severe accident injury at construction site leading to fractured leg bones and head injury requiring surgery and rehabilitation.",
+        "documents_uploaded": ["Police FIR", "Hospital Report", "Accident Photos"]
+      },
+      "expected_nodes": ["CLAIM_VALIDATION", "POLICY_VERIFICATION", "DOCUMENT_VERIFICATION", "FRAUD_DETECTION", "RISK_ASSESSMENT", "RECOMMENDATION", "HUMAN_REVIEW"],
+      "notes": "Borderline risk score (40-70 range). Missing witness statement. Manual review triggered."
+    }
+  ]
+}
